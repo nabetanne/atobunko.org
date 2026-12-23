@@ -56,7 +56,7 @@ nav a{padding:9px 0;font-weight:700}
 <style>
 #fuyu{background:var(--yolk);color:#1c2726}
 #fuyu .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 48px;margin-bottom:28px}
-#fuyu .lead{font-size:clamp(18px,2vw,22px);line-height:1.8;max-width:34em;margin-bottom:clamp(36px,4.5vw,60px)}
+#fuyu .lead{font-size:clamp(18px,2vw,22px);line-height:1.8;max-width:34em;margin-bottom:20px}
 #fuyu h2{font-size:clamp(38px,6vw,64px)}
 #fuyu .top p{font-weight:700}
 .days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 64px}
@@ -69,16 +69,17 @@ nav a{padding:9px 0;font-weight:700}
 .day h3{font-size:clamp(34px,4.4vw,50px);line-height:1.2}
 .day h3 span{font-size:.5em;margin-right:.25em}
 .day .hi{padding:10px 0}.day .hi h3{font-size:20px}
-.foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:end;margin-top:40px}
-#haru{justify-self:end;border:2px solid #1c2726;padding:18px 26px 20px}
+#fuyu .notes{list-style:none;margin:0 0 clamp(40px,5vw,64px);padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 64px}
+#haru{width:fit-content;margin:40px 0 0 auto;border:2px solid #1c2726;padding:18px 26px 20px}
 #haru h3{font-size:30px;margin:2px 0 4px}
 #haru p{font-size:15px;font-weight:700}
-@media(max-width:820px){.days,.foot{grid-template-columns:1fr}}
+@media(max-width:820px){.days,#fuyu .notes{grid-template-columns:1fr}}
 @media(max-width:420px){.day li{grid-template-columns:6.6em minmax(0,1fr)}}
 </style>
 <section class="band" id="fuyu"><div class="in">
 <div class="top"><h2>阿東文庫の冬</h2><p id="fuyu-note">2026年12月26日（土）・27日（日）<br>両日とも 18:00〜23:00<br>会場：阿東文庫（旧亀山小学校）<br>参加無料・予約不要</p></div>
 <p class="lead">阿東に横たわる課題、阿東を取り巻く世界状況について複数のトピックから参加者のみなさんとともに考えを深めていきたいと思います。</p>
+<ul class="notes"><li>途中からの参加も、途中で帰るのも自由です。</li><li>それぞれのテーマの本を、阿東文庫の棚から選んで会場に並べます。</li><li>車は阿東文庫に停められます。</li><li>夜は冷えますので、暖かい服装でお越しください。</li></ul>
 <div class="days">
 <div class="day"><div class="date">12月26日<small>（土）</small></div>
 <ol>
@@ -97,10 +98,7 @@ nav a{padding:9px 0;font-weight:700}
 <li class="hi"><time>22:40<small>〜23:00</small></time><h3>歓談</h3></li>
 </ol></div>
 </div>
-<div class="foot">
-<p class="notes">途中からの参加も、途中で帰るのも自由です。<br>それぞれのテーマの本を、阿東文庫の棚から選んで会場に並べます。<br>車は阿東文庫に停められます。<br>夜は冷えますので、暖かい服装でお越しください。</p>
 <aside id="haru"><p>次回予告</p><h3>阿東文庫の春</h3><p><time datetime="2027-03-20">2027年3月20日（土）</time>・<time datetime="2027-03-21">21日（日）</time></p></aside>
-</div>
 </div></section>
 <style>
 #about .in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px 64px}
