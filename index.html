@@ -63,7 +63,9 @@ nav a{padding:9px 0;font-weight:700}
 .date{white-space:nowrap;font:600 clamp(42px,5.4vw,68px)/1.1 "Klee One",serif;padding-bottom:20px}
 .date small{font-size:.5em}
 .day ol{list-style:none;margin:0;padding:0;border-bottom:2px solid #14252e}
-.day li{display:grid;grid-template-columns:7.2em minmax(0,1fr);align-items:baseline;padding:18px 0;border-top:2px solid #14252e}
+.day li{display:grid;grid-template-columns:7.2em minmax(0,1fr);align-items:baseline;padding:18px 0;border-top:2px dotted #14252e}
+.day .pre,.day .pre+li{border-top-style:solid}
+.day .pre h3{font-size:26px}
 .day time{font-weight:700;white-space:nowrap}
 .day time small{font-size:14px;font-weight:400}
 .day h3{font-size:clamp(34px,4.4vw,50px);line-height:1.2}
@@ -77,13 +79,14 @@ nav a{padding:9px 0;font-weight:700}
 @media(max-width:420px){.day li{grid-template-columns:6.6em minmax(0,1fr)}}
 </style>
 <section class="band" id="fuyu"><div class="in">
-<div class="top"><h2>阿東文庫の冬 2026</h2><p id="fuyu-note">2026年12月26日（土）・27日（日）<br>両日とも 18:00〜23:00<br>会場：阿東文庫（旧亀山小学校）<br>参加無料・予約不要</p></div>
+<div class="top"><h2>阿東文庫の冬 2026</h2><p id="fuyu-note">2026年12月26日（土）・27日（日）<br>両日とも 16:00〜23:00<br>会場：阿東文庫（旧亀山小学校）<br>参加無料・予約不要</p></div>
 <p class="lead">阿東に横たわる課題、阿東を取り巻く世界状況について複数のトピックから参加者のみなさんとともに考えを深めていきたいと思います。</p>
 <ul class="notes"><li>途中からの参加も、途中で帰るのも自由です。</li><li>車は阿東文庫に停められます。</li><li>夜は冷えますので、暖かい服装でお越しください。</li></ul>
 <div class="days">
 <div class="day"><div class="date">12月26日<small>（土）</small></div>
 <ol>
-<li class="hi"><time datetime="2026-12-26T18:00">18:00<small>〜19:00</small></time><h3>開場と挨拶</h3></li>
+<li class="pre"><time datetime="2026-12-26T16:00">16:00<small>〜18:00</small></time><h3>本をひらく日</h3></li>
+<li class="hi"><time datetime="2026-12-26T18:00">18:00<small>〜19:00</small></time><h3>挨拶</h3></li>
 <li><time datetime="2026-12-26T19:00">19:00<small>〜20:40</small></time><h3><span>阿東と</span>想像力</h3></li>
 <li class="hi"><time datetime="2026-12-26T20:40">20:40<small>〜21:00</small></time><h3>休憩</h3></li>
 <li><time datetime="2026-12-26T21:00">21:00<small>〜22:40</small></time><h3><span>阿東と</span>技術</h3></li>
@@ -91,7 +94,8 @@ nav a{padding:9px 0;font-weight:700}
 </ol></div>
 <div class="day"><div class="date">12月27日<small>（日）</small></div>
 <ol>
-<li class="hi"><time datetime="2026-12-27T18:00">18:00<small>〜19:00</small></time><h3>開場と挨拶</h3></li>
+<li class="pre"><time datetime="2026-12-27T16:00">16:00<small>〜18:00</small></time><h3>前日の振り返り</h3></li>
+<li class="hi"><time datetime="2026-12-27T18:00">18:00<small>〜19:00</small></time><h3>挨拶</h3></li>
 <li><time datetime="2026-12-27T19:00">19:00<small>〜20:40</small></time><h3><span>阿東と</span>政治</h3></li>
 <li class="hi"><time datetime="2026-12-27T20:40">20:40<small>〜21:00</small></time><h3>休憩</h3></li>
 <li><time datetime="2026-12-27T21:00">21:00<small>〜22:40</small></time><h3><span>阿東と</span>教育</h3></li>
