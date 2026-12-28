@@ -37,6 +37,7 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
 <style>
 .hero{position:relative;height:100vh;height:100svh;min-height:420px;background:#14110e;overflow:hidden}
 .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.hero .photo{position:absolute;inset:0;transition:opacity 2s ease-in-out}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0005,#0000 26% 74%,#0006);pointer-events:none}
 .hero .logo{position:absolute;z-index:1;left:50%;top:50%;width:clamp(230px,25vw,400px);height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 0 14px #0009)}
 .down{position:absolute;z-index:1;left:50%;bottom:32px;width:88px;height:72px;margin-left:-44px;display:grid;place-content:center;color:#fff}
@@ -54,7 +55,7 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
 @media(max-width:760px){.hero img{object-position:36% 50%}.hero .logo{left:26px;top:8%;width:auto;height:40%;transform:none}}
 </style>
 <header class="hero">
-<picture><source media="(max-aspect-ratio:1/1)" width="1200" height="1800"><img width="2400" height="2400" alt="" fetchpriority="high"></picture>
+<picture class="photo"><source media="(max-aspect-ratio:1/1)" width="1200" height="1800"><img width="2400" height="2400" alt="" fetchpriority="high"></picture>
 <script>
 {
   // 最初の画面の写真。img/top/ に「名前-wide.jpg」「名前-tall.jpg」を置いて、ここに1行足すと増える。
@@ -65,18 +66,51 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
     ['netsuke', '暗い棚に並んだ古い本と、小さな人形'],
     ['meicho', '紫の背表紙がそろった「世界の名著」の棚'],
     ['opera', '古い全集の前に置かれた双眼鏡'],
+    ['stairs', '絵本や画集が積まれた木の階段'],
+    ['landing', '階段の下の本棚と、りんごの箱'],
+    ['panda', '籐の椅子に座った大きなパンダのぬいぐるみ', 'tall'],
+    ['chair', 'うっすら雪の積もった事務椅子'],
   ];
-  const pic = document.querySelector('.hero picture');
-  let last; try { last = localStorage.getItem('top') } catch {}
-  const rest = photos.filter(p => p[0] !== last && (p[2] !== 'tall' || matchMedia('(max-aspect-ratio:1/1)').matches));
-  const [name, alt] = rest[Math.floor(Math.random() * rest.length)];
-  const img = pic.querySelector('img');
-  pic.querySelector('source').srcset = `img/top/${name}-tall.jpg`;
-  img.src = `img/top/${name}-wide.jpg`; img.alt = alt;
-  last = name; try { localStorage.setItem('top', name) } catch {}
+  const hero = document.querySelector('.hero'), tall = matchMedia('(max-aspect-ratio:1/1)');
+  let pic = hero.querySelector('.photo'), last;
+  const seen = new Set();
+  try { last = localStorage.getItem('top') } catch {}
+  const put = to => {
+    // 全部を1回ずつ出してから、また混ぜ直す
+    const left = photos.filter(p => p[0] !== last && !seen.has(p[0]) && (p[2] !== 'tall' || tall.matches));
+    if (!left.length) { seen.clear(); return put(to); }
+    const [name, alt, only] = left[Math.floor(Math.random() * left.length)];
+    seen.add(name);
+    const img = to.querySelector('img');
+    to.querySelector('source').srcset = `img/top/${name}-tall.jpg`;
+    img.src = `img/top/${name}-${only || 'wide'}.jpg`; img.alt = alt;
+    last = name; try { localStorage.setItem('top', name) } catch {}
+    return img;
+  };
+  put(pic);
+  // 7秒ごとに次の写真へゆっくり重ねる。画面の外や別のタブにあるとき、動きを減らす設定のときは止める
+  const next = async () => {
+    if (!document.hidden && scrollY < hero.offsetHeight * .8 && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+      const to = pic.cloneNode(true), before = last;
+      to.style.opacity = 0;
+      to.querySelector('img').removeAttribute('src'); to.querySelector('source').removeAttribute('srcset');
+      const img = put(to);
+      const loaded = new Promise((ok, no) => { img.onload = ok; img.onerror = no; });
+      pic.after(to);
+      try {
+        await loaded;
+        await Promise.race([img.decode(), new Promise(ok => setTimeout(ok, 800))]);
+        to.offsetWidth; to.style.opacity = 1;
+        await new Promise(done => setTimeout(done, 2200));
+        pic.remove(); pic = to;
+      } catch { to.remove(); last = before; }
+    }
+    setTimeout(next, 7000);
+  };
+  setTimeout(next, 7000);
 }
 </script>
-<noscript><style>.hero picture:first-of-type{display:none}</style><img src="img/top/corridor-wide.jpg" alt="阿東文庫の廊下"></noscript>
+<noscript><style>.hero .photo{display:none}</style><img src="img/top/corridor-wide.jpg" alt="阿東文庫の廊下"></noscript>
 <picture><source media="(max-width:760px)" srcset="img/logo-tate-white.svg" width="720" height="3362"><img class="logo" src="img/logo-yoko-white.svg" width="3714" height="794" alt="阿東文庫"></picture>
 <details class="menu"><summary aria-label="メニュー"><svg width="26" height="12" viewBox="0 0 26 12"><path d="M0 1.5H26M0 10.5H26"/></svg></summary>
 <nav aria-label="ページ内"><a href="#about">阿東文庫のこと</a><a href="#fuyu">阿東文庫の冬 2026</a><a href="#kiroku">活動の記録</a><a href="#access">開館日時と場所</a></nav></details>
