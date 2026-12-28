@@ -56,7 +56,8 @@ nav a{padding:9px 0;font-weight:700}
 <style>
 #fuyu{background:#c8dde8;color:#14252e}
 #fuyu .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 48px;margin-bottom:28px}
-#fuyu .lead{font-size:clamp(18px,2vw,22px);line-height:1.8;max-width:34em;margin-bottom:20px}
+#fuyu .lead{font-size:clamp(18px,2vw,22px);line-height:1.8;max-width:34em;margin-bottom:clamp(40px,5vw,64px)}
+@media(min-width:821px){#fuyu .lead{min-height:170px}}
 #fuyu h2{font-size:clamp(38px,6vw,64px)}
 #fuyu .top p{font-weight:700}
 .days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 64px}
@@ -71,17 +72,24 @@ nav a{padding:9px 0;font-weight:700}
 .day h3{font-size:clamp(34px,4.4vw,50px);line-height:1.2}
 .day h3 span{font-size:.5em;margin-right:.25em}
 .day .hi{padding:10px 0}.day .hi h3{font-size:20px}
-#fuyu .notes{list-style:none;margin:0 0 clamp(40px,5vw,64px);padding:0}
 #haru{width:fit-content;margin:40px 0 0 auto;border:2px solid #14252e;padding:18px 26px 20px}
 #haru h3{font-size:30px;margin:2px 0 4px}
 #haru p{font-size:15px;font-weight:700}
+.han{position:relative}
+.han svg{position:absolute;right:24px;top:-8px;width:220px;height:220px;transform:rotate(-11deg);color:#c8321f;mix-blend-mode:multiply;pointer-events:none}
+@media(max-width:820px){.han svg{right:-6px;top:auto;bottom:22px;width:124px;height:124px}}
 @media(max-width:820px){.days{grid-template-columns:1fr}}
 @media(max-width:420px){.day li{grid-template-columns:6.6em minmax(0,1fr)}}
 </style>
 <section class="band" id="fuyu"><div class="in">
 <div class="top"><h2>阿東文庫の冬 2026</h2><p id="fuyu-note">2026年12月26日（土）・27日（日）<br>両日とも 16:00〜23:00<br>会場：阿東文庫（旧亀山小学校）<br>参加無料・予約不要</p></div>
+<div class="han"><svg viewBox="0 0 220 220" role="img" aria-label="このイベントは終了しました">
+<filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="3" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 5.1"/><feComposite in="d" operator="in"/></filter>
+<g filter="url(#ink)" fill="currentColor" text-anchor="middle" font-family="'Klee One','Hiragino Mincho ProN',serif" font-weight="600">
+<g fill="none" stroke="currentColor"><circle cx="110" cy="110" r="101" stroke-width="6"/><path d="M19 71H201M19 149H201" stroke-width="4"/></g>
+<text x="110" y="55" font-size="29">阿東文庫</text><text x="113" y="132" font-size="62" letter-spacing="6">終了</text><text x="110" y="180" font-size="29">しました</text>
+</g></svg></div>
 <p class="lead">阿東に横たわる課題、阿東を取り巻く世界状況について複数のトピックから参加者のみなさんとともに考えを深めていきたいと思います。</p>
-<ul class="notes"><li>途中からの参加も、途中で帰るのも自由です。</li><li>車は阿東文庫に停められます。</li><li>夜は冷えますので、暖かい服装でお越しください。</li></ul>
 <div class="days">
 <div class="day"><div class="date">12月26日<small>（土）</small></div>
 <ol>
@@ -155,12 +163,5 @@ footer{background:var(--board);color:#fff;font-size:15px}
 </div></section>
 </main>
 <footer class="band" style="padding-block:28px"><div class="in">阿東文庫　写真：渡邉朋也</div></footer>
-<script>
-{
-  // 「阿東文庫の冬」が終わったら、告知を過去形にする
-  if (Date.now() > Date.parse('2026-12-27T23:00:00+09:00'))
-    document.getElementById('fuyu-note').textContent = 'このイベントは終了しました。';
-}
-</script>
 </body>
 </html>
