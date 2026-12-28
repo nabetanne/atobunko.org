@@ -38,6 +38,7 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
 .hero{position:relative;height:100vh;height:100svh;min-height:420px;background:#14110e;overflow:hidden}
 .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .hero .photo{position:absolute;inset:0;transition:opacity 2s ease-in-out}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0005,#0000 26% 74%,#0006);pointer-events:none}
 .hero .logo{position:absolute;z-index:1;left:50%;top:50%;width:clamp(230px,25vw,400px);height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 0 14px #0009)}
 .down{position:absolute;z-index:1;left:50%;bottom:32px;width:88px;height:72px;margin-left:-44px;display:grid;place-content:center;color:#fff}
@@ -88,7 +89,90 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
     return img;
   };
   put(pic);
-  // 7秒ごとに次の写真へゆっくり重ねる。画面の外や別のタブにあるとき、動きを減らす設定のときは止める
+  // 次の写真が、紙にインクがしみるように広がる。にじむ場所、数、順番、形は毎回変わる
+  const INK = 15000, HOLD = 5000;
+  let cv, gl, stain, blend;
+  const setup = () => {
+    cv = document.createElement('canvas');
+    gl = cv.getContext('webgl', { alpha: false });
+    if (!gl) return;
+    const program = frag => {
+      const pr = gl.createProgram();
+      for (const [type, src] of [[gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x,-p.y)*.5+.5;gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, 'precision highp float;varying vec2 v;uniform vec2 r;uniform float S;' + frag]]) {
+        const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(pr, sh);
+      }
+      gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr));
+      return pr;
+    };
+    // どこがいつ染まるかの地図を、はじめに1回だけ描く
+    stain = program(`uniform vec2 o;uniform vec3 k[5];
+      float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+      float f(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
+      void main(){vec2 g=v*r/min(r.x,r.y),q=g+o,w=vec2(f(q*3.),f(q*3.+9.));float d=1e3;
+        for(int i=0;i<5;i++)d=min(d,distance(g,k[i].xy)+k[i].z);
+        float e=clamp((d*.75+(f(q*2.5+w*1.6)-.5)*.75+.5)/S,0.,1.)*255.;
+        gl_FragColor=vec4(floor(e)/255.,fract(e),0,1);}`);
+    // 地図と見くらべながら、2枚の写真を混ぜる
+    blend = program(`uniform sampler2D A,B,M;uniform vec2 a,b,c;uniform float T;
+      vec2 fit(vec2 s){float R=r.x/r.y,I=s.x/s.y;vec2 k=R>I?vec2(1,I/R):vec2(R/I,1);return v*k+(1.-k)*c;}
+      void main(){vec4 t=texture2D(M,gl_FragCoord.xy/r);float e=(t.r+t.g/255.)*S-.5;
+        float m=1.-smoothstep(T-.09,T,e),edge=(1.-smoothstep(T-.02,T+.05,e))*smoothstep(T-.22,T-.03,e);
+        gl_FragColor=vec4(mix(texture2D(A,fit(a)).rgb,texture2D(B,fit(b)).rgb,m)*(1.-edge*.8),1);}`);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  };
+  const ink = (from, img) => {
+    if (!cv) setup();
+    if (!gl) return false;
+    const W = hero.clientWidth, H = hero.clientHeight, d = Math.min(devicePixelRatio, Math.sqrt(6e6 / W / H));
+    const w = cv.width = Math.round(W * d), h = cv.height = Math.round(H * d), R = Math.random;
+    const tex = (unit, image) => {
+      const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+      const f = image ? gl.LINEAR : gl.NEAREST;
+      for (const [k, z] of [['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE], ['MIN_FILTER', f], ['MAG_FILTER', f]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], z);
+      image ? gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image) : gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      return t;
+    };
+    const textures = [tex(0, from), tex(1, img), tex(2)];
+    const x = w / Math.min(w, h), y = h / Math.min(w, h), count = 2 + Math.floor(R() * 4);
+    const drops = Array.from({ length: 5 }, (_, i) => i < count ? [(.08 + R() * .84) * x, (.08 + R() * .84) * y, i && R() * .45] : [0, 0, 99]);
+    let far = 0;
+    for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) far = Math.max(far, Math.min(...drops.map(p => Math.hypot(i / 12 * x - p[0], j / 12 * y - p[1]) + p[2])));
+    const use = pr => { gl.useProgram(pr); const u = n => gl.getUniformLocation(pr, n); gl.uniform2f(u('r'), w, h); gl.uniform1f(u('S'), far * .75 + 1.2); return u; };
+    gl.viewport(0, 0, w, h);
+    let u = use(stain);
+    gl.uniform3fv(u('k[0]'), drops.flat()); gl.uniform2f(u('o'), R() * 40, R() * 40);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, textures[2], 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    u = use(blend);
+    ['A', 'B', 'M'].forEach((n, i) => gl.uniform1i(u(n), i));
+    gl.uniform2f(u('a'), from.naturalWidth, from.naturalHeight); gl.uniform2f(u('b'), img.naturalWidth, img.naturalHeight);
+    gl.uniform2f(u('c'), ...getComputedStyle(img).objectPosition.split(' ').map(n => parseFloat(n) / 100));
+    const T = u('T');
+    return new Promise(done => {
+      let t = 0, before;
+      const step = now => {
+        // 見えていない間は進めない。画面の大きさが変わったら、すぐ次の写真にする
+        if (scrollY < hero.offsetHeight) t += Math.min(now - (before ?? now), 250) / INK;
+        before = now;
+        const lost = gl.isContextLost();
+        if (t < 1 && !lost && hero.clientWidth === W && hero.clientHeight === H) {
+          gl.uniform1f(T, -.25 + (far * .75 + .67) * t ** 1.3);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          if (!cv.isConnected) pic.after(cv);
+          return requestAnimationFrame(step);
+        }
+        textures.forEach(x => gl.deleteTexture(x)); gl.deleteFramebuffer(fb);
+        done(() => { cv.remove(); if (lost) cv = null; });
+      };
+      requestAnimationFrame(step);
+    });
+  };
+  // 画面の外や別のタブにあるとき、動きを減らす設定のときは切り替えない
   const next = async () => {
     if (!document.hidden && scrollY < hero.offsetHeight * .8 && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
       const to = pic.cloneNode(true), before = last;
@@ -100,14 +184,16 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
       try {
         await loaded;
         await Promise.race([img.decode(), new Promise(ok => setTimeout(ok, 800))]);
-        to.offsetWidth; to.style.opacity = 1;
-        await new Promise(done => setTimeout(done, 2200));
+        let end;
+        try { end = await ink(pic.querySelector('img'), img); } catch { gl = null; }
+        if (end) { to.style.transition = 'none'; to.style.opacity = 1; to.offsetWidth; to.style.transition = ''; requestAnimationFrame(() => requestAnimationFrame(end)); }
+        else { to.offsetWidth; to.style.opacity = 1; await new Promise(done => setTimeout(done, 2200)); } // WebGL が使えないときは重ねるだけ
         pic.remove(); pic = to;
       } catch { to.remove(); last = before; }
     }
-    setTimeout(next, 7000);
+    setTimeout(next, HOLD);
   };
-  setTimeout(next, 7000);
+  setTimeout(next, HOLD);
 }
 </script>
 <noscript><style>.hero .photo{display:none}</style><img src="img/top/corridor-wide.jpg" alt="阿東文庫の廊下"></noscript>
