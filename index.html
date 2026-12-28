@@ -51,7 +51,7 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
 .menu nav{background:#fff;color:#1c2726;padding:14px 30px 16px;display:grid}
 .menu nav a{padding:10px 0;text-decoration:none}
 .menu nav a:hover{text-decoration:underline}
-@media(max-width:760px){.hero img{object-position:36% 50%}}
+@media(max-width:760px){.hero img{object-position:36% 50%}.hero .logo{left:26px;top:8%;width:auto;height:40%;transform:none}}
 </style>
 <header class="hero">
 <picture><source media="(max-aspect-ratio:1/1)" width="1200" height="1800"><img width="2400" height="2400" alt="" fetchpriority="high"></picture>
@@ -76,8 +76,8 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
   last = name; try { localStorage.setItem('top', name) } catch {}
 }
 </script>
-<noscript><style>.hero picture{display:none}</style><img src="img/top/corridor-wide.jpg" alt="阿東文庫の廊下"></noscript>
-<img class="logo" src="img/logo-yoko-white.svg" width="3714" height="794" alt="阿東文庫">
+<noscript><style>.hero picture:first-of-type{display:none}</style><img src="img/top/corridor-wide.jpg" alt="阿東文庫の廊下"></noscript>
+<picture><source media="(max-width:760px)" srcset="img/logo-tate-white.svg" width="720" height="3362"><img class="logo" src="img/logo-yoko-white.svg" width="3714" height="794" alt="阿東文庫"></picture>
 <details class="menu"><summary aria-label="メニュー"><svg width="26" height="12" viewBox="0 0 26 12"><path d="M0 1.5H26M0 10.5H26"/></svg></summary>
 <nav aria-label="ページ内"><a href="#about">阿東文庫のこと</a><a href="#fuyu">阿東文庫の冬 2026</a><a href="#kiroku">活動の記録</a><a href="#access">開館日時と場所</a></nav></details>
 <a class="down" href="#about" aria-label="下へ"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M1 1 17 12 33 1"/><path d="M1 11 17 22 33 11"/></svg></a>
