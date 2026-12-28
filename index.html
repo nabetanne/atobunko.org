@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14201f);--ink:light-dark(#1c2726,#eef2ee);--sub:light-dark(#52615f,#aebcb8);--line:light-dark(#cdd6d3,#38494a);--board:#24423f;--yolk:#f0b42a}
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#14201f);--ink:light-dark(#1c2726,#eef2ee);--sub:light-dark(#52615f,#aebcb8);--line:light-dark(#cdd6d3,#38494a);--board:#24423f;--yolk:#f0b42a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:16px}
@@ -50,7 +50,7 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
 .menu{position:absolute;z-index:3;top:14px;right:max(14px,2vw)}
 .menu summary{list-style:none;width:48px;height:48px;display:grid;place-content:center;color:#fff;cursor:pointer;margin-left:auto}
 .menu summary::-webkit-details-marker{display:none}
-.menu nav{background:#fff;color:#1c2726;padding:14px 30px 16px;display:grid}
+.menu nav{background:#f4f4f1;color:#1c2726;padding:14px 30px 16px;display:grid}
 .menu nav a{padding:10px 0;text-decoration:none}
 .menu nav a:hover{text-decoration:underline}
 @media(max-width:760px){.hero img{object-position:36% 50%}.hero .logo{left:26px;top:8%;width:auto;height:40%;transform:none}}
@@ -89,7 +89,7 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
     return img;
   };
   put(pic);
-  // 次の写真が、紙にインクがしみるように広がる。にじむ場所、数、順番、形は毎回変わる
+  // 次の写真が、霧のように、にじんで現れる。にじむ場所、数、順番、形は毎回変わる
   const INK = 15000, HOLD = 5000;
   let cv, gl, stain, blend;
   const setup = () => {
@@ -118,8 +118,8 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
     blend = program(`uniform sampler2D A,B,M;uniform vec2 a,b,c;uniform float T;
       vec2 fit(vec2 s){float R=r.x/r.y,I=s.x/s.y;vec2 k=R>I?vec2(1,I/R):vec2(R/I,1);return v*k+(1.-k)*c;}
       void main(){vec4 t=texture2D(M,gl_FragCoord.xy/r);float e=(t.r+t.g/255.)*S-.5;
-        float m=1.-smoothstep(T-.09,T,e),edge=(1.-smoothstep(T-.02,T+.05,e))*smoothstep(T-.22,T-.03,e);
-        gl_FragColor=vec4(mix(texture2D(A,fit(a)).rgb,texture2D(B,fit(b)).rgb,m)*(1.-edge*.8),1);}`);
+        float m=1.-smoothstep(T-.6,T,e);
+        gl_FragColor=vec4(mix(texture2D(A,fit(a)).rgb,texture2D(B,fit(b)).rgb,m),1);}`);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -161,7 +161,8 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
         before = now;
         const lost = gl.isContextLost();
         if (t < 1 && !lost && hero.clientWidth === W && hero.clientHeight === H) {
-          gl.uniform1f(T, -.25 + (far * .75 + .67) * t ** 1.3);
+          // 目に見える変化が15秒いっぱいに広がるよう、はじめと終わりを早めに進める
+          gl.uniform1f(T, -.2 + (far * .75 + .95) * (.5 - Math.sin(Math.asin(1 - 2 * t) / 3)));
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           if (!cv.isConnected) pic.after(cv);
           return requestAnimationFrame(step);
