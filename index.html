@@ -42,7 +42,8 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
 .hero .photo{position:absolute;inset:0;transition:opacity 2s ease-in-out}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0005,#0000 26% 74%,#0006);pointer-events:none}
-.hero .logo{position:absolute;z-index:1;left:50%;top:50%;width:clamp(280px,30vw,480px);height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 0 14px #0009)}
+.hero .logo{position:absolute;z-index:1;left:50%;top:50%;width:clamp(280px,30vw,480px);height:auto;box-sizing:content-box;padding:32px;max-width:none;transform:translate(-50%,-50%);filter:drop-shadow(0 0 14px #0009)}
+.hero.quiet .logo{opacity:0}
 .down{position:absolute;z-index:1;left:50%;bottom:32px;width:88px;height:72px;margin-left:-44px;display:grid;place-content:center;color:#fff}
 .down svg,.menu summary svg{display:block;fill:none;stroke:currentColor;stroke-width:1.5}
 .down svg{width:52px;height:37px;stroke-width:1.6;overflow:visible;filter:drop-shadow(0 0 6px #000a);animation:down 2.8s ease-in-out infinite}
@@ -55,7 +56,7 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
 .menu nav{background:#f4f4f1;color:#1c2726;padding:14px 30px 16px;display:grid}
 .menu nav a{padding:10px 0;text-decoration:none}
 .menu nav a:hover{text-decoration:underline}
-@media(max-width:760px){.hero img{object-position:36% 50%}.hero .logo{left:26px;top:7%;width:auto;height:48%;transform:none}}
+@media(max-width:760px){.hero img{object-position:36% 50%}.hero .logo{left:26px;top:7%;width:auto;height:48%;margin:-32px;transform:none}}
 </style>
 <header class="hero">
 <picture class="photo"><source media="(max-aspect-ratio:1/1)" width="1200" height="1800"><img width="2400" height="2400" alt="" fetchpriority="high"></picture>
@@ -90,7 +91,30 @@ a:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
     last = name; try { localStorage.setItem('top', name) } catch {}
     return img;
   };
-  put(pic);
+  const first = put(pic);
+  // ロゴは写真が出たあとに、霧の中から浮かぶように出す。動きを減らす設定のときは最初から見せる
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    hero.classList.add('quiet');
+    const shown = new Promise(ok => { first.addEventListener('load', ok); first.addEventListener('error', ok); setTimeout(ok, 4000); });
+    addEventListener('DOMContentLoaded', async () => {
+      const logo = hero.querySelector('.logo');
+      await Promise.all([shown, logo.decode().catch(() => {})]);
+      await new Promise(ok => setTimeout(ok, 1200));
+      hero.classList.remove('quiet');
+      // ぼんやりした円をいくつか重ねた窓を広げる。場所と順番は毎回変わる
+      const W = logo.clientWidth, H = logo.clientHeight, long = Math.max(W, H), R = Math.random;
+      const spots = [0, 1, 2, 3, 4].map(i => ({ x: W > H ? (i + R()) * 20 : 30 + R() * 40, y: W > H ? 30 + R() * 40 : (i + R()) * 20, wait: R() * .45 }));
+      spots.push({ x: 50, y: 50, wait: .3 });
+      const each = f => spots.map(f).join();
+      const mask = { maskImage: each(() => 'radial-gradient(closest-side,#000 20%,#0000)'), maskRepeat: 'no-repeat', maskPosition: each(p => `${p.x}% ${p.y}%`) };
+      const shadow = getComputedStyle(logo).filter, STEPS = 12;
+      logo.animate(Array.from({ length: STEPS + 1 }, (_, i) => {
+        const t = i / STEPS;
+        return { ...mask, maskSize: each(p => { const d = long * 7 * Math.max(0, (t - p.wait) / (1 - p.wait)) ** 1.8; return `${d}px ${d}px`; }),
+          opacity: Math.min(1, t * 1.8), filter: `blur(${(12 * (1 - t) ** 1.5).toFixed(2)}px) ${shadow}` };
+      }), 5000);
+    });
+  }
   // 次の写真が、霧のように、にじんで現れる。にじむ場所、数、順番、形は毎回変わる
   const INK = 15000, HOLD = 5000;
   let cv, gl, stain, blend;
